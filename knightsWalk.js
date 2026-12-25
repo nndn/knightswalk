@@ -1,8 +1,24 @@
 const $ = id => document.getElementById(id);
+const root = document.documentElement, themeButton = $('theme');
 const board = $('board'), piece = $('piece'), play = $('play'), size = $('size');
 const trail = $('trail').firstElementChild;
 const moves = [[1,2],[1,-2],[-1,2],[-1,-2],[2,1],[2,-1],[-2,1],[-2,-1]];
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+function setTheme(theme, persist) {
+  root.dataset.theme = theme;
+  root.style.colorScheme = theme;
+  const next = theme === 'dark' ? 'light' : 'dark';
+  themeButton.textContent = theme === 'dark' ? '☀ Light' : '☾ Dark';
+  themeButton.setAttribute('aria-label', 'Switch to ' + next + ' mode');
+  if (persist) localStorage.setItem('knightswalk-theme', theme);
+}
+setTheme(root.dataset.theme === 'light' ? 'light' : 'dark');
+themeButton.onclick = () => setTheme(root.dataset.theme === 'light' ? 'dark' : 'light', true);
+const scheme = matchMedia('(prefers-color-scheme: light)');
+scheme.addEventListener?.('change', event => {
+  if (!localStorage.getItem('knightswalk-theme')) setTheme(event.matches ? 'light' : 'dark');
+});
 
 // Backtrack as in the original walk. On larger boards try exits with
 // fewer onward moves first. Yield periodically so reset stays responsive.
