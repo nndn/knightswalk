@@ -4,42 +4,85 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Knight’s Walk</title>
+<script>
+(() => {
+  const saved = localStorage.getItem('knightswalk-theme');
+  const theme = saved === 'light' || saved === 'dark' ? saved
+    : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  document.documentElement.dataset.theme = theme;
+  document.documentElement.style.colorScheme = theme;
+})();
+</script>
 <style>
+:root{
+  color-scheme:dark;
+  --bg-glow:#20363d; --bg:#0b141b;
+  --ink:#fff3da; --muted:#afc5ca; --status:#b8cdd1;
+  --gold:#ffcd81; --mint:#85e1ca; --line:#bc955a;
+  --control:#18272f; --control-border:#ffffff26;
+  --board-shadow:0 20px 45px #0006,0 0 0 4px #101c24,0 0 0 5px #536268;
+  --cell:#364f5b; --cell-dark:#243946; --cell-hover:#547582;
+  --visited:#235b59; --visited-dark:#194749;
+  --badge-bg:#103439; --badge-ink:#bcffed; --badge-ring:#75cfbb77;
+  --trail:#84dec8;
+  --piece-fill:#162832; --piece-line:#ffdd9c; --piece-glow:#ffcd81;
+  --on-gold:#212328; --gold-hover:#ffe1ab; --active-glow:#ffefb880;
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg-glow:#fbeed3; --bg:#f6efe3;
+  --ink:#2b2a26; --muted:#7a6a54; --status:#5f5747;
+  --gold:#a86f16; --mint:#157a66; --line:#c8a76a;
+  --control:#fffaf0; --control-border:#3c2a0a2e;
+  --board-shadow:0 18px 40px #6b4a1226,0 0 0 4px #e6d8bd,0 0 0 5px #c9b892;
+  --cell:#efe4cc; --cell-dark:#dccbaa; --cell-hover:#f8efdc;
+  --visited:#9bcdbf; --visited-dark:#78b8a7;
+  --badge-bg:#1f4b45; --badge-ink:#d6fff3; --badge-ring:#2f8f7c66;
+  --trail:#1f8a74;
+  --piece-fill:#2b3a42; --piece-line:#e0b45c; --piece-glow:#b7791f;
+  --on-gold:#fffaf0; --gold-hover:#bb8023; --active-glow:#d9a84a66;
+}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 50% 35%,#20363d,transparent 65%),#0b141b;color:#fff3da;font:15px system-ui,sans-serif;min-height:100svh;display:grid;place-items:center;--gold:#ffcd81;--mint:#85e1ca}
+body{margin:0;background:radial-gradient(ellipse at 50% 35%,var(--bg-glow),transparent 65%),var(--bg);color:var(--ink);font:15px system-ui,sans-serif;min-height:100svh;display:grid;place-items:center;transition:background-color .25s,color .25s}
 main{width:min(92vw, max(320px, 100svh - 292px),570px);max-width:92vw;text-align:center;padding:20px 0}
 header{display:flex;align-items:center;justify-content:center;gap:16px;color:var(--gold)}
-header:before,header:after{content:"";height:1px;width:18%;background:linear-gradient(90deg,transparent,#bc955a)}
+header:before,header:after{content:"";height:1px;width:18%;background:linear-gradient(90deg,transparent,var(--line))}
 header:after{transform:rotate(180deg)}
 h1{margin:6px 0 18px;font:normal clamp(35px,6svh,60px)/1 Georgia,serif;letter-spacing:-.045em}
 h1 em{color:var(--gold)}
 .row,section{display:flex;align-items:center;justify-content:space-between;gap:8px}
-button,select{font:inherit;font-weight:600;color:inherit;border:1px solid #ffffff26;border-radius:10px;background:#18272f;cursor:pointer;padding:0 11px;height:42px}
+button,select{font:inherit;font-weight:600;color:inherit;border:1px solid var(--control-border);border-radius:10px;background:var(--control);cursor:pointer;padding:0 11px;height:42px;transition:background-color .25s,border-color .25s,color .25s}
 button:hover,select:hover{border-color:var(--gold)}
 button:focus-visible,select:focus-visible{outline:3px solid var(--gold);z-index:3}
 select{height:34px;font-size:14px}
-small{color:#afc5ca;letter-spacing:.14em;font-size:10px;font-weight:bold;text-transform:uppercase;margin-right:5px}
+small{color:var(--muted);letter-spacing:.14em;font-size:10px;font-weight:bold;text-transform:uppercase;margin-right:5px}
 output{font-variant-numeric:tabular-nums;color:var(--mint)}
-#board{position:relative;display:grid;aspect-ratio:1;margin:12px 0 16px;isolation:isolate;box-shadow:0 20px 45px #0006,0 0 0 4px #101c24,0 0 0 5px #536268;border-radius:10px;overflow:hidden}
-.cell{height:auto;border:0;border-radius:0;padding:0;background:#364f5b;display:grid;place-items:center;font-size:calc(min(90vw, max(320px, 100svh - 292px),570px) / var(--n) * .25);transition:background .25s}
-.dark{background:#243946}
-.cell:hover{background:#547582}
+#theme{position:fixed;top:14px;right:14px;height:36px;padding:0 14px;font-size:13px}
+#board{position:relative;display:grid;aspect-ratio:1;margin:12px 0 16px;isolation:isolate;box-shadow:var(--board-shadow);border-radius:10px;overflow:hidden}
+.cell{height:auto;border:0;border-radius:0;padding:0;background:var(--cell);display:grid;place-items:center;font-size:calc(min(90vw, max(320px, 100svh - 292px),570px) / var(--n) * .25);transition:background .25s}
+.dark{background:var(--cell-dark)}
+.cell:hover{background:var(--cell-hover)}
 .cell:focus-visible{outline-offset:-3px}
-.visited{background:#235b59}
-.visited.dark{background:#194749}
-.cell.active{background:var(--gold);box-shadow:inset 0 0 16px #ffefb880}
-.cell span{position:relative;z-index:2;border-radius:50%;background:#103439;color:#bcffed;width:1.8em;line-height:1.8;box-shadow:0 0 0 1px #75cfbb77}
+.visited{background:var(--visited)}
+.visited.dark{background:var(--visited-dark)}
+.cell.active{background:var(--gold);box-shadow:inset 0 0 16px var(--active-glow)}
+.cell span{position:relative;z-index:2;border-radius:50%;background:var(--badge-bg);color:var(--badge-ink);width:1.8em;line-height:1.8;box-shadow:0 0 0 1px var(--badge-ring)}
 .active span,.cell span:empty{visibility:hidden}
 #trail,#piece{position:absolute;pointer-events:none;inset:0;width:100%;z-index:1}
-#piece{z-index:4;width:calc(100% / var(--n));filter:drop-shadow(0 0 2px #ffcd81) drop-shadow(0 3px 2px #0003)}
-#play{background:var(--gold);color:#212328;flex:1}
-#play:hover{background:#ffe1ab}
+#trail polyline{stroke:var(--trail)}
+#piece{z-index:4;width:calc(100% / var(--n));filter:drop-shadow(0 0 2px var(--piece-glow)) drop-shadow(0 3px 2px #0003)}
+#piece .body{fill:var(--piece-fill)}
+#piece path.detail{fill:none;stroke:var(--piece-line)}
+#piece circle.detail{fill:var(--piece-line);stroke:none}
+#play{background:var(--gold);color:var(--on-gold);flex:1}
+#play:hover{background:var(--gold-hover);border-color:var(--gold-hover)}
 #reset{font-size:23px}
-#status{margin:14px 0 0;color:#b8cdd1;font-size:14px}
+#status{margin:14px 0 0;color:var(--status);font-size:14px}
 #speed{height:42px}
 </style>
 </head>
 <body>
+<button id="theme" type="button" aria-label="Switch theme" title="Switch theme"></button>
 <main>
 <header aria-hidden="true">✦</header>
 <h1>Knight’s <em>Walk</em></h1>
@@ -50,9 +93,9 @@ output{font-variant-numeric:tabular-nums;color:var(--mint)}
 <div id="board" aria-label="Choose a starting square">
 <svg id="trail" aria-hidden="true"><polyline fill="none" stroke="#84dec8" stroke-linejoin="round" stroke-linecap="round" stroke-width=".035"/></svg>
 <svg id="piece" viewBox="0 0 100 100" aria-hidden="true">
-<path fill="#162832" d="M20 85l4-9h53l4 9zM27 72c0-16 25-21 24-36-6 10-14 10-22 19l-11-5 2-10 17-19-1-11 12 7C69 17 81 36 76 72Z"/>
-<path fill="none" stroke="#ffdd9c" stroke-width="3" stroke-linecap="round" d="M54 24Q73 32 69 61M27 46l1-1"/>
-<circle cx="41" cy="30" r="2.6" fill="#ffdd9c"/>
+<path class="body" d="M20 85l4-9h53l4 9zM27 72c0-16 25-21 24-36-6 10-14 10-22 19l-11-5 2-10 17-19-1-11 12 7C69 17 81 36 76 72Z"/>
+<path class="detail" fill="none" stroke-width="3" stroke-linecap="round" d="M54 24Q73 32 69 61M27 46l1-1"/>
+<circle class="detail" cx="41" cy="30" r="2.6"/>
 </svg>
 </div>
 <section>
