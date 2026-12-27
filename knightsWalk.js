@@ -47,6 +47,7 @@ function visit(i) {
 }
 function reset(i) {
   generation++;
+  document.dispatchEvent(new CustomEvent('knight:reset'));
   flight?.cancel();
   flight = null;
   origin = i;
@@ -118,6 +119,7 @@ async function start() {
   state = 'done';
   play.textContent = '▶  Replay';
   $('status').textContent = '✦  Tour complete in '+(step-1)+' moves!';
+  document.dispatchEvent(new CustomEvent('knight:tour-complete'));
 }
 play.onclick = () => {
   if (state === 'search') reset(origin);
