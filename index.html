@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Knight’s Walk</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎉</text></svg>">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at 50% 35%,#20363d,transparent 65%),#0b141b;color:#fff3da;font:15px system-ui,sans-serif;min-height:100svh;display:grid;place-items:center;--gold:#ffcd81;--mint:#85e1ca}
@@ -37,12 +38,19 @@ output{font-variant-numeric:tabular-nums;color:var(--mint)}
 #reset{font-size:23px}
 #status{margin:14px 0 0;color:#b8cdd1;font-size:14px}
 #speed{height:42px}
+#newyear-banner{margin:0 0 14px;padding:9px 16px;border:1px solid #ffcd8180;border-radius:999px;background:linear-gradient(90deg,#ffcd8126,#85e1ca26,#ffcd8126);color:var(--gold);font-weight:700;cursor:pointer;animation:banner-glow 1.6s ease-in-out infinite alternate}
+@keyframes banner-glow{from{box-shadow:0 0 4px #ffcd8155}to{box-shadow:0 0 18px #85e1ca88}}
+#celebration{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10}
+#party-hat[hidden]{display:none}
+#status.celebrating{color:var(--gold);font-weight:700}
+@media (prefers-reduced-motion:reduce){#newyear-banner{animation:none}}
 </style>
 </head>
 <body>
 <main>
 <header aria-hidden="true">✦</header>
-<h1>Knight’s <em>Walk</em></h1>
+<h1 id="title">Knight’s <em>Walk</em></h1>
+<div id="newyear-banner" hidden role="status"></div>
 <div class="row">
 <label><small>Board</small><select id="size" aria-label="Board size"></select></label>
 <div><small>Visited</small> <output id="score"></output></div>
@@ -53,6 +61,11 @@ output{font-variant-numeric:tabular-nums;color:var(--mint)}
 <path fill="#162832" d="M20 85l4-9h53l4 9zM27 72c0-16 25-21 24-36-6 10-14 10-22 19l-11-5 2-10 17-19-1-11 12 7C69 17 81 36 76 72Z"/>
 <path fill="none" stroke="#ffdd9c" stroke-width="3" stroke-linecap="round" d="M54 24Q73 32 69 61M27 46l1-1"/>
 <circle cx="41" cy="30" r="2.6" fill="#ffdd9c"/>
+<g id="party-hat" hidden>
+<path d="M29 20 L45 1 L56 23 Z" fill="#ffcd81" stroke="#b9772e" stroke-width="2" stroke-linejoin="round"/>
+<path d="M35 14 L50 17" stroke="#85e1ca" stroke-width="3" stroke-linecap="round"/>
+<circle cx="45" cy="2" r="5" fill="#85e1ca"/>
+</g>
 </svg>
 </div>
 <section>
@@ -62,5 +75,7 @@ output{font-variant-numeric:tabular-nums;color:var(--mint)}
 </section>
 <p id="status" role="status"></p>
 </main>
+<canvas id="celebration" aria-hidden="true"></canvas>
 <script src="knightsWalk.js"></script>
+<script src="newYear.js"></script>
 </body></html>
